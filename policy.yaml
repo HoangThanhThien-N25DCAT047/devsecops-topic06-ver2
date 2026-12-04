@@ -1,0 +1,4 @@
+fail_on: [CRITICAL, HIGH]
+max_allowed_medium: 2
+unknown: fail
+exceptions: []
