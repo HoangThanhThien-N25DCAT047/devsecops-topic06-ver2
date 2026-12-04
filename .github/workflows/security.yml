@@ -1,0 +1,91 @@
+name: Topic 06 Security
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [vulnerable, secure]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-gate:
+    name: security-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python requirements
+        run: |
+          python -m pip install -e '.[dev]'
+          python -m pip install -r app/requirements.txt
+          python -m pip install bandit==1.9.4 pip-audit==2.10.1
+      - name: Unit and integration tests
+        run: python -m pytest -q
+      - name: Install scanner CLIs
+        run: python scripts/install_scanners.py
+      - name: Build the image to be scanned
+        run: docker build -t "topic06-app:$GITHUB_SHA" .
+      - name: Collect all scanner reports
+        id: scan
+        shell: bash
+        run: |
+          set +e
+          python scripts/scan.py --image "topic06-app:$GITHUB_SHA"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Evaluate policy
+        if: always()
+        id: policy
+        shell: bash
+        run: |
+          set +e
+          python -m security_engine --input reports/raw --policy policy.yaml --out reports
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Job summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f reports/summary.md ]; then
+            cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Security evaluation could not run. Inspect failed prerequisite steps." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload sanitized security report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: |
+            reports/summary.md
+            reports/security.html
+            reports/decision.json
+          if-no-files-found: error
+      - name: Enforce required security gate
+        if: always()
+        env:
+          SCAN_CODE: ${{ steps.scan.outputs.code }}
+          POLICY_CODE: ${{ steps.policy.outputs.code }}
+          PREVIOUS_FAILURE: ${{ job.status }}
+        run: |
+          if [ "$PREVIOUS_FAILURE" != "success" ] || [ "$SCAN_CODE" != "0" ] || [ "$POLICY_CODE" != "0" ]; then
+            echo "Security gate blocked packaging."
+            exit 1
+          fi
+      - name: Package the approved image
+        run: |
+          mkdir -p dist
+          docker save "topic06-app:$GITHUB_SHA" | gzip > dist/topic06-image.tar.gz
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-image
+          path: dist/topic06-image.tar.gz
