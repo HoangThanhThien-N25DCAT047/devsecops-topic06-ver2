@@ -1,0 +1,9 @@
+title = "Topic 06 lab rules"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "topic06-synthetic-marker"
+description = "Synthetic lab marker, no authentication value"
+regex = '''TOPIC06_DEMO_KEY_[A-Z0-9]{24}'''
+keywords = ["TOPIC06_"]
