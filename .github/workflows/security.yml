@@ -40,6 +40,25 @@ jobs:
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit 0
+      - name: Inspect CVE-2025-47273 details
+        if: always()
+        run: |
+          python3 -c "
+          import json, glob
+          files = glob.glob('**/trivy.json', recursive=True)
+          if not files:
+              print('Khong tim thay file trivy.json')
+              exit(0)
+          data = json.load(open(files[0]))
+          for res in data.get('Results', []):
+              target = res.get('Target', '')
+              for v in res.get('Vulnerabilities', []) or []:
+                  if v.get('VulnerabilityID') == 'CVE-2025-47273':
+                      print(f'Target: {target}')
+                      print(f'PkgName: {v.get(\"PkgName\")}')
+                      print(f'InstalledVersion: {v.get(\"InstalledVersion\")}')
+                      print(f'PkgPath: {v.get(\"PkgPath\", \"None\")}')
+          "
       - name: Evaluate policy
         if: always()
         id: policy
