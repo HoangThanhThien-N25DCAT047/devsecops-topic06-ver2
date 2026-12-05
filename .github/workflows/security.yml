@@ -31,6 +31,9 @@ jobs:
         run: python scripts/install_scanners.py
       - name: Build the image to be scanned
         run: docker build -t "topic06-app:$GITHUB_SHA" .
+      - name: Inspect setuptools dist-info in image
+        run: |
+          docker run --rm --entrypoint sh "topic06-app:$GITHUB_SHA" -c 'find /usr/local/lib -iname "*setuptools*.dist-info" -print'
       - name: Collect all scanner reports
         id: scan
         shell: bash
