@@ -10,6 +10,7 @@ COPY app/requirements.txt /tmp/requirements.txt
 RUN apk upgrade --no-cache \
     && python -m pip install --no-cache-dir --upgrade pip "setuptools>=83.0.0" \
     && python -m pip install --no-cache-dir -r /tmp/requirements.txt \
+    && python -m pip uninstall -y setuptools pip \
     && addgroup -S appgroup \
     && adduser -S -D -H -u 10001 -G appgroup appuser
 
