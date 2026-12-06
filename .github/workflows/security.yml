@@ -91,6 +91,12 @@ jobs:
             reports/security.html
             reports/decision.json
           if-no-files-found: error
+      - name: Upload raw scanner reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-reports
+          path: reports/raw/
       - name: Enforce required security gate
         if: always()
         env:
