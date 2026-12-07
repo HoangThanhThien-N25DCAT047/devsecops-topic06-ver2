@@ -139,3 +139,25 @@ Reporter hiển thị rule, severity, file/dòng, package/version, title, nguồ
 Waiver demo dùng PR riêng chỉ có state secret: lấy rule/file thật, thêm hạn ngắn tương lai trong policy.yaml, chạy rồi đổi ngày quá khứ, chạy lại và lưu diff. Các finding khác cần đạt. Không merge waiver demo vào main; hai nhánh bằng chứng chính dùng cùng policy.
 
 Tải deployment-image, giải nén topic06-image.tar.gz, docker load -i topic06-image.tar.gz; xem tag rồi docker run --rm -p 127.0.0.1:8080:8080 <tag>, kiểm tra /health. Không cần triển khai cloud. Trivy hiện quét vulnerability trong image, chưa có Dockerfile misconfiguration scan.
+---
+
+## Thông tin thành viên và Minh chứng nghiệm thu CI/CD
+
+### 1. Danh sách thành viên
+
+| STT | Thành viên | Mã sinh viên | Vai trò / Phụ trách chính |
+| :---: | :--- | :---: | :--- |
+| 1 | Hoàng Thanh Thiện | N25DCAT047 | TV1 — Quản lý dự án, Ứng dụng Flask, Báo cáo (Reporting) & Nghiệm thu |
+| 2 | Phan Anh Tuấn | N25DCAT081 | TV2 — Parser chuẩn hóa dữ liệu & Mô hình đối tượng Finding |
+| 3 | Trần Khánh Trân | N25DCAT080 | TV3 — Deduplication engine, Quản lý chính sách & Cơ chế Waiver |
+| 4 | Đinh Phú Quốc | N25DCAT040 | TV4 — CI/CD Pipeline & Thực thi Security Gate (4 Scanners) |
+
+### 2. Bảng bằng chứng thực nghiệm CI/CD Pipeline (TV4)
+
+| Kịch bản kiểm thử | Branch / PR | Commit SHA | GitHub Actions Run | Trạng thái Gate | Kết quả đóng gói (`deployment-image`) |
+| :--- | :---: | :---: | :--- | :---: | :---: |
+| **Demo FAIL**<br>*(Chặn lỗ hổng bảo mật)* | PR #3 (`feature/tv4`) | `075bb5f` | [Actions Run #47549028520](https://github.com/HoangThanhThien-N25DCAT047/devsecops-topic06-ver2/actions/runs/47549028520) | `FAIL`<br>(Phát hiện CVE-2025-47273) | **Bị chặn** (Không sinh artifact) |
+| **Demo ERROR**<br>*(Chặn khi thiếu report)* | PR #13 (`test/gate-missing-report`) | `39b2170` | [Actions Run #47678359076](https://github.com/HoangThanhThien-N25DCAT047/devsecops-topic06-ver2/actions/runs/47678359076) | `ERROR`<br>(Exit code 2: thiếu bandit.json) | **Bị chặn** (Không sinh artifact) |
+| **Demo PASS**<br>*(Bản sạch đầy đủ 4 scanner)* | PR #11 (`vulnerable` -> `main`) | `ba335c2` | [Actions Run #47551061918](https://github.com/HoangThanhThien-N25DCAT047/devsecops-topic06-ver2/actions/runs/47664499306) | `PASS`<br>(Exit code 0) | **Đạt** (Xuất `deployment-image.tar.gz`) |
+| **Demo Waiver (Còn hạn)**<br>*(TV3 & TV4 phối hợp)* | PR #14 (`feature/waiver-demo`) | `76d03f8` | [Actions Run #47753788119](https://github.com/HoangThanhThien-N25DCAT047/devsecops-topic06-ver2/actions/runs/47753788119) | `PASS`<br>(Waiver hợp lệ, active=0) | **Đạt** (Được phép đóng gói) |
+| **Demo Waiver (Hết hạn)**<br>*(TV3 & TV4 phối hợp)* | PR #14 (`feature/waiver-demo`) | `2abd6a6` | [Actions Run #47754466869](https://github.com/HoangThanhThien-N25DCAT047/devsecops-topic06-ver2/actions/runs/47754466869) | `FAIL`<br>(Waiver hết hạn, active=1) | **Bị chặn** (Không sinh artifact) |
