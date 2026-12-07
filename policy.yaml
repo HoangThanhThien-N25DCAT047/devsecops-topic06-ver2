@@ -7,4 +7,4 @@ exceptions:
       file: "app/lab_marker.py"
     owner: "Test"
     reason: "Miễn tạm marker tổng hợp cho demo học phần"
-    expires_on: "2026-12-31"
+    expires_on: "2000-01-01"
