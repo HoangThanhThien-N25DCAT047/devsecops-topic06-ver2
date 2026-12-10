@@ -43,6 +43,9 @@ jobs:
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit 0
+      - name: Simulate missing scanner report (Test ERROR Gate)
+        run: |
+          rm -f reports/raw/bandit.json
       - name: Inspect CVE-2025-47273 details
         if: always()
         run: |
