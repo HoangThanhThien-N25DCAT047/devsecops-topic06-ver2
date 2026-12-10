@@ -1,4 +1,10 @@
 fail_on: [CRITICAL, HIGH]
 max_allowed_medium: 2
 unknown: fail
-exceptions: []
+exceptions:
+  - id: "topic06-synthetic-marker"
+    scope:
+      file: "app/lab_marker.py"
+    owner: "Test"
+    reason: "Miễn tạm marker tổng hợp cho demo học phần"
+    expires_on: "2000-01-01"
